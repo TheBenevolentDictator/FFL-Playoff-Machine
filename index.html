@@ -126,36 +126,50 @@
       </div>
     </div>
 
-    <!-- Sticky Week 12 / Week 13 Sub-Navigation Bar (Underneath Division Tabs) -->
+    <!-- Sticky Mobile View Toggle Bar (Underneath Division Tabs) -->
     <div id="sticky-week-bar" class="border-t border-white/5 bg-[#0e121a]/95">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2">
-        <div class="grid grid-cols-2 bg-[#0b0e14] p-1 rounded-lg border border-white/10 w-full sm:w-auto sm:min-w-[340px]">
-          <button onclick="setWeekTab(12)" data-weektab="12" class="week-tab-btn py-1 px-3 rounded-md text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
-            <span>Week 12</span>
-            <span id="w12-tab-count" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/25">0/4</span>
+        <!-- Mobile View Toggle: Pick Games vs. Standings -->
+        <div class="grid grid-cols-2 lg:hidden bg-[#0b0e14] p-1 rounded-lg border border-white/10 w-full">
+          <button onclick="setMobilePane('games')" data-mobilepane="games" class="mobile-pane-btn py-1.5 px-2.5 rounded-md text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Pick Games</span>
+            <span id="mobile-picks-badge" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/30">0/8</span>
           </button>
-          <button onclick="setWeekTab(13)" data-weektab="13" class="week-tab-btn py-1 px-3 rounded-md text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
-            <span>Week 13</span>
-            <span id="w13-tab-count" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/25">0/4</span>
+          <button onclick="setMobilePane('standings')" data-mobilepane="standings" class="mobile-pane-btn py-1.5 px-2.5 rounded-md text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Standings</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           </button>
         </div>
-        <span class="hidden sm:inline text-[11px] font-mono text-slate-400">
-          Tap a team card to pick the winner
+
+        <span class="hidden lg:inline text-[11px] font-mono text-slate-400">
+          Tap a team card to pick the winner · Standings &amp; elimination solver update live on the right
         </span>
       </div>
     </div>
   </header>
 
   <!-- Main Workspace Container -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4">
 
     <!-- ===================================================================== -->
     <!-- VIEW 1 & 2: DIVISION PLAYOFF MACHINE (LAW DIVISION OR DIPLOMACY DIV)  -->
     <!-- ===================================================================== -->
     <div id="division-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- LEFT PANEL (5 Cols): 4 Matchup Cards + Scenario Breakdown -->
-      <div class="lg:col-span-5 space-y-3">
+      <!-- LEFT PANEL (5 Cols): Week Switcher + 4 Matchup Cards + Scenario Breakdown -->
+      <div id="games-pane" class="lg:col-span-5 space-y-3">
+        <!-- Week 12 / Week 13 Switcher -->
+        <div class="grid grid-cols-2 bg-[#131822] p-1 rounded-xl border border-white/10 shadow-md">
+          <button onclick="setWeekTab(12)" data-weektab="12" class="week-tab-btn py-1.5 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Week 12</span>
+            <span id="w12-tab-count" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/25">0/4</span>
+          </button>
+          <button onclick="setWeekTab(13)" data-weektab="13" class="week-tab-btn py-1.5 px-3 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Week 13</span>
+            <span id="w13-tab-count" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/25">0/4</span>
+          </button>
+        </div>
+
         <!-- 4 Compact Clickable Matchup Cards -->
         <div class="bg-[#131822] border border-white/10 rounded-xl p-3 shadow-lg">
           <div id="matchups-container" class="space-y-2">
@@ -170,7 +184,7 @@
       </div>
 
       <!-- RIGHT PANEL (7 Cols): Compact High-Contrast Projected Standings Table -->
-      <div class="lg:col-span-7 bg-[#131822] border border-white/10 rounded-xl p-3.5 sm:p-4 shadow-lg space-y-3">
+      <div id="standings-pane" class="hidden lg:block lg:col-span-7 bg-[#131822] border border-white/10 rounded-xl p-3.5 sm:p-4 shadow-lg space-y-3">
         <!-- Standings Header -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
           <div class="flex items-center gap-2">
@@ -488,6 +502,7 @@
     const state = {
       mainTab: 'ld',          // 'ld' | 'dd' | 'matrix'
       weekTab: 12,            // 12 | 13
+      mobilePane: 'games',    // 'games' | 'standings'
       picks: {},              // { gameId: winnerTeamId | null }
       focusedGameByTab: {
         'ld_12': 'w12_ld1',
@@ -500,12 +515,27 @@
       matrixSortAsc: false
     };
 
-    GAMES.forEach(g => {
-      state.picks[g.id] = null;
-    });
+    GAMES.forEach(g => { state.picks[g.id] = null; });
 
     function getTeam(id) {
       return TEAMS.find(t => t.id === id);
+    }
+
+    // Continuous Red -> Yellow -> Green HSL heatmap scale across all 14 teams
+    const SZN_PPG_MIN = Math.min(...TEAMS.map(t => t.sznPpg));
+    const SZN_PPG_MAX = Math.max(...TEAMS.map(t => t.sznPpg));
+    const L3_PPG_MIN = Math.min(...TEAMS.map(t => t.l3Ppg));
+    const L3_PPG_MAX = Math.max(...TEAMS.map(t => t.l3Ppg));
+
+    function getScoreHeatStyle(val, min, max, isPill = false) {
+      const ratio = max > min ? Math.max(0, Math.min(1, (val - min) / (max - min))) : 0.5;
+      // Hue: 4deg (crimson-red) -> 45deg (amber-yellow) -> 142deg (emerald-green)
+      const hue = Math.round(4 + Math.pow(ratio, 0.92) * 138);
+      const textColor = `hsl(${hue}, 92%, 68%)`;
+      if (!isPill) {
+        return `color: ${textColor};`;
+      }
+      return `color: ${textColor}; background-color: hsla(${hue}, 85%, 50%, 0.14); border: 1px solid hsla(${hue}, 85%, 52%, 0.34);`;
     }
 
     function getGamesFor(div, week) {
@@ -646,18 +676,28 @@
       renderAll();
     }
 
+    function setMobilePane(pane) {
+      state.mobilePane = pane;
+      renderMobilePaneToggle();
+    }
+
     function focusGame(gameId) {
       const key = `${state.mainTab}_${state.weekTab}`;
       state.focusedGameByTab[key] = gameId;
-      renderScenarioBreakdown();
       renderMatchupCards();
+      renderScenarioBreakdown();
     }
 
     function pickWinner(event, gameId, teamId) {
-      event.stopPropagation();
+      if (event) event.stopPropagation();
       const key = `${state.mainTab}_${state.weekTab}`;
       state.focusedGameByTab[key] = gameId;
-      state.picks[gameId] = (state.picks[gameId] === teamId) ? null : teamId;
+
+      if (state.picks[gameId] === teamId) {
+        state.picks[gameId] = null; // toggle off
+      } else {
+        state.picks[gameId] = teamId;
+      }
       renderAll();
     }
 
@@ -665,21 +705,18 @@
       if (mode === 'reset') {
         GAMES.forEach(g => { state.picks[g.id] = null; });
       } else if (mode === 'favorites') {
-        // Higher Total Season PF wins
         GAMES.forEach(g => {
           const away = getTeam(g.awayId);
           const home = getTeam(g.homeId);
           state.picks[g.id] = away.pf >= home.pf ? away.id : home.id;
         });
       } else if (mode === 'hot') {
-        // Higher Last 3 Weeks (Wk 9-11) PPG wins
         GAMES.forEach(g => {
           const away = getTeam(g.awayId);
           const home = getTeam(g.homeId);
           state.picks[g.id] = away.l3Ppg >= home.l3Ppg ? away.id : home.id;
         });
       } else if (mode === 'chaos') {
-        // Lower Total Season PF (underdog) wins
         GAMES.forEach(g => {
           const away = getTeam(g.awayId);
           const home = getTeam(g.homeId);
@@ -691,6 +728,12 @@
 
     function setMatrixFilter(filter) {
       state.matrixFilter = filter;
+      document.querySelectorAll('.matrix-filter-btn').forEach(btn => {
+        const active = btn.dataset.mfilter === filter;
+        btn.className = active
+          ? 'matrix-filter-btn px-3 py-1 rounded-md bg-[#F37121] text-slate-950 transition cursor-pointer'
+          : 'matrix-filter-btn px-3 py-1 rounded-md text-slate-300 hover:text-white transition cursor-pointer';
+      });
       renderMatrix();
     }
 
@@ -699,13 +742,13 @@
         state.matrixSortAsc = !state.matrixSortAsc;
       } else {
         state.matrixSortKey = key;
-        state.matrixSortAsc = (key === 'name' || key === 'division' || key === 'l3Rank' || key === 'rosSos');
+        state.matrixSortAsc = (key === 'name' || key === 'division' || key === 'l3Rank');
       }
       renderMatrix();
     }
 
     // =========================================================================
-    // 6. RENDER FUNCTIONS
+    // 6. UI RENDERERS
     // =========================================================================
     function renderTopNavigation() {
       // Update primary tab buttons
@@ -729,6 +772,11 @@
       document.getElementById('badge-dd-picks').textContent = `${ddPicked}/8`;
       document.getElementById('global-picks-counter').textContent = `${totalPicked}/14`;
 
+      const mobileBadge = document.getElementById('mobile-picks-badge');
+      if (mobileBadge && state.mainTab !== 'matrix') {
+        mobileBadge.textContent = `${state.mainTab === 'ld' ? ldPicked : ddPicked}/8`;
+      }
+
       // Toggle workspace visibility
       const divWorkspace = document.getElementById('division-workspace');
       const matrixWorkspace = document.getElementById('matrix-workspace');
@@ -742,6 +790,29 @@
         matrixWorkspace.classList.add('hidden');
         stickyWeekBar.classList.remove('hidden');
       }
+    }
+
+    function renderMobilePaneToggle() {
+      if (state.mainTab === 'matrix') return;
+      const gamesPane = document.getElementById('games-pane');
+      const standingsPane = document.getElementById('standings-pane');
+
+      if (state.mobilePane === 'games') {
+        gamesPane.className = 'block lg:col-span-5 space-y-3';
+        standingsPane.className = 'hidden lg:block lg:col-span-7 bg-[#131822] border border-white/10 rounded-xl p-3.5 sm:p-4 shadow-lg space-y-3';
+      } else {
+        gamesPane.className = 'hidden lg:block lg:col-span-5 space-y-3';
+        standingsPane.className = 'block lg:col-span-7 bg-[#131822] border border-white/10 rounded-xl p-3.5 sm:p-4 shadow-lg space-y-3';
+      }
+
+      document.querySelectorAll('.mobile-pane-btn').forEach(btn => {
+        const isActive = btn.dataset.mobilepane === state.mobilePane;
+        if (isActive) {
+          btn.className = 'mobile-pane-btn py-1.5 px-2.5 rounded-md text-xs font-extrabold bg-[#1a2130] text-white border border-[#F37121]/60 shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5';
+        } else {
+          btn.className = 'mobile-pane-btn py-1.5 px-2.5 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+      });
     }
 
     function renderWeekTabs() {
@@ -758,9 +829,9 @@
       document.querySelectorAll('.week-tab-btn').forEach(btn => {
         const w = Number(btn.dataset.weektab);
         if (w === state.weekTab) {
-          btn.className = 'week-tab-btn py-1 px-3 rounded-md text-xs font-extrabold bg-[#1a2130] text-white border border-[#F37121]/50 shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5';
+          btn.className = 'week-tab-btn py-1.5 px-3 rounded-lg text-xs font-extrabold bg-[#1a2130] text-white border border-[#F37121]/50 shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5';
         } else {
-          btn.className = 'week-tab-btn py-1 px-3 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer flex items-center justify-center gap-1.5';
+          btn.className = 'week-tab-btn py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer flex items-center justify-center gap-1.5';
         }
       });
     }
@@ -771,10 +842,7 @@
       const week = state.weekTab;
       const games = getGamesFor(div, week);
       const focusKey = `${div}_${week}`;
-      if (!games.some(g => g.id === state.focusedGameByTab[focusKey])) {
-        state.focusedGameByTab[focusKey] = games[0].id;
-      }
-      const focusedId = state.focusedGameByTab[focusKey];
+      const focusedId = state.focusedGameByTab[focusKey] || games[0].id;
 
       const container = document.getElementById('matchups-container');
       container.innerHTML = games.map(g => {
@@ -788,10 +856,11 @@
           const isLoser = picked !== null && picked !== team.id;
 
           return `
-            <button type="button"
+            <div role="button" tabindex="0"
               onclick="pickWinner(event, '${g.id}', '${team.id}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickWinner(event, '${g.id}', '${team.id}');}"
               aria-pressed="${isWinner}"
-              class="team-pick-btn group w-full min-w-0 px-2.5 py-2 rounded-lg border text-left flex items-start gap-2 cursor-pointer select-none overflow-hidden hover:-translate-y-0.5
+              class="team-pick-btn group min-w-0 w-full overflow-hidden p-2 sm:p-2.5 rounded-lg border text-left flex items-start gap-2 cursor-pointer select-none hover:-translate-y-0.5
               ${isWinner
                 ? 'bg-emerald-500/15 border-emerald-500/80 border-l-4 border-l-emerald-400 text-white shadow-md shadow-emerald-950/40'
                 : isLoser
@@ -805,40 +874,42 @@
                 ${isWinner ? `<svg class="w-2.5 h-2.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>` : ''}
               </span>
 
-              <!-- Manager Name & Wrapped Stats Inside Card Bounds -->
-              <div class="min-w-0 flex-1">
-                <div class="text-xs sm:text-sm font-extrabold text-white leading-tight break-words">
-                  ${team.name}
+              <!-- Manager Name & Wrapped Stats (Strictly Contained Inside Card) -->
+              <div class="min-w-0 flex-1 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-xs sm:text-sm font-extrabold text-white leading-tight break-words">${team.name}</span>
+                  <span class="font-mono text-[9px] font-bold px-1 py-0.2 rounded shrink-0 ${team.division === 'ld' ? 'bg-sky-500/15 text-sky-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                    ${team.divLabel} #${team.baseSeed} · ${team.wins}-${team.losses}
+                  </span>
                 </div>
-                <div class="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[10px] font-mono text-slate-400 tabular-nums leading-snug mt-0.5">
-                  <span class="font-bold ${team.division === 'ld' ? 'text-sky-300' : 'text-emerald-300'}">${team.divLabel} #${team.baseSeed}</span>
-                  <span>·</span>
-                  <span>${team.wins}-${team.losses}</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-mono tabular-nums leading-snug mt-0.5">
-                  <span class="text-slate-300">PPG ${team.sznPpg.toFixed(1)}</span>
-                  <span class="text-slate-600">|</span>
-                  <span class="text-amber-300/90">L3W ${team.l3Ppg.toFixed(1)}</span>
+                <div class="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-mono text-slate-400 tabular-nums leading-tight">
+                  <span class="px-1.5 py-0.2 rounded" style="${getScoreHeatStyle(team.sznPpg, SZN_PPG_MIN, SZN_PPG_MAX, true)}">
+                    PPG <strong class="font-extrabold">${team.sznPpg.toFixed(1)}</strong>
+                  </span>
+                  <span class="px-1.5 py-0.2 rounded" style="${getScoreHeatStyle(team.l3Ppg, L3_PPG_MIN, L3_PPG_MAX, true)}">
+                    L3W <strong class="font-extrabold">${team.l3Ppg.toFixed(1)}</strong>
+                  </span>
                 </div>
               </div>
-            </button>
+            </div>
           `;
         };
 
         return `
-          <div onclick="focusGame('${g.id}')"
-            class="rounded-xl p-2.5 border transition cursor-pointer ${isFocused ? 'bg-[#1a2130]/90 border-[#F37121]/60' : 'bg-[#0b0e14]/70 border-white/10 hover:border-white/20'}">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded ${g.isCross ? 'bg-[#F37121]/20 text-[#F37121] border border-[#F37121]/35' : 'bg-white/5 text-slate-400'}">
+          <div onclick="focusGame('${g.id}')" class="rounded-xl p-2 border transition cursor-pointer ${isFocused ? 'bg-[#1a2130]/95 border-[#F37121]/60' : 'bg-[#0b0e14]/70 border-white/10 hover:border-white/25'}">
+            <div class="flex items-center justify-between mb-1.5 px-0.5 gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded truncate ${g.isCross ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30' : 'bg-white/5 text-slate-400'}">
                   ${g.tag}
                 </span>
+                ${g.isCross ? `<span class="text-[9px] font-mono text-purple-300/80 hidden sm:inline shrink-0">Syncs LD &amp; DD</span>` : ''}
               </div>
-              <span class="text-[10px] font-mono ${isFocused ? 'text-[#F37121] font-bold' : 'text-slate-500'}">
-                ${isFocused ? '● VIEWING STAKES' : 'TAP FOR STAKES'}
+              <span class="text-[9px] font-mono shrink-0 ${isFocused ? 'text-[#F37121] font-bold' : 'text-slate-500'}">
+                ${isFocused ? '● Stakes Active' : 'Tap for stakes'}
               </span>
             </div>
-            <div class="grid grid-cols-2 gap-2">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${renderTeamPill(away)}
               ${renderTeamPill(home)}
             </div>
@@ -854,102 +925,113 @@
       const games = getGamesFor(div, week);
       const focusKey = `${div}_${week}`;
       const focusedId = state.focusedGameByTab[focusKey] || games[0].id;
-      const game = GAMES.find(g => g.id === focusedId) || games[0];
-
+      const game = games.find(g => g.id === focusedId) || games[0];
       const away = getTeam(game.awayId);
       const home = getTeam(game.homeId);
       const picked = state.picks[game.id];
 
       const box = document.getElementById('scenario-breakdown-box');
 
-      // Week 12 games have exact commissioner scenario notes; Week 13 games show live head-to-head tiebreaker & form stakes
-      const awayNote = game.notes
-        ? game.notes[away.id]
-        : `${away.name} (${away.wins}-${away.losses} base, ${away.pf.toFixed(2)} W11 PF) ${away.pf >= home.pf ? `holds a +${(away.pf - home.pf).toFixed(2)} PF tiebreaker edge over ${home.name}` : `trails ${home.name} by ${(home.pf - away.pf).toFixed(2)} PF`}. Szn PPG: ${away.sznPpg.toFixed(2)} | L3 PPG: ${away.l3Ppg.toFixed(2)} (#${away.l3Rank}).`;
+      if (game.notes) {
+        const awaySelected = picked === away.id;
+        const homeSelected = picked === home.id;
 
-      const homeNote = game.notes
-        ? game.notes[home.id]
-        : `${home.name} (${home.wins}-${home.losses} base, ${home.pf.toFixed(2)} W11 PF) ${home.pf >= away.pf ? `holds a +${(home.pf - away.pf).toFixed(2)} PF tiebreaker edge over ${away.name}` : `trails ${away.name} by ${(away.pf - home.pf).toFixed(2)} PF`}. Szn PPG: ${home.sznPpg.toFixed(2)} | L3 PPG: ${home.l3Ppg.toFixed(2)} (#${home.l3Rank}).`;
-
-      const renderBranch = (team, text) => {
-        const isPicked = picked === team.id;
-        const isOtherPicked = picked !== null && picked !== team.id;
-        return `
-          <div class="rounded-lg p-2.5 border transition ${isPicked ? 'bg-[#F37121]/12 border-[#F37121]/50' : isOtherPicked ? 'bg-[#0b0e14]/50 border-white/5 opacity-55' : 'bg-[#0b0e14] border-white/10'}">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-xs font-extrabold ${isPicked ? 'text-[#F37121]' : 'text-white'}">
-                If ${team.name} Wins:
-              </span>
-              ${isPicked ? `<span class="text-[9px] font-mono font-extrabold px-1.5 py-0.2 rounded bg-[#F37121] text-slate-950">ACTIVE PICK</span>` : ''}
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-[#F37121] font-bold">Week 12 Scenario Stakes</span>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white">
+                ${away.divLabel} #${away.baseSeed} ${away.name} vs. ${home.divLabel} #${home.baseSeed} ${home.name}
+              </h3>
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-              ${text}
-            </p>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
+              ${picked ? `Picked: ${getTeam(picked).name}` : 'Unpicked'}
+            </span>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-lg border transition ${awaySelected ? 'bg-emerald-500/12 border-emerald-500/50' : homeSelected ? 'bg-[#0b0e14]/50 border-white/5 opacity-55' : 'bg-[#0b0e14] border-white/10'}">
+              <div class="font-extrabold text-emerald-400 mb-0.5 flex items-center justify-between">
+                <span>If ${away.name} wins:</span>
+                ${awaySelected ? '<span class="text-[9px] font-mono uppercase bg-emerald-500/20 px-1.5 py-0.2 rounded">Active Outcome</span>' : ''}
+              </div>
+              <p class="text-slate-300 leading-relaxed">${game.notes[away.id]}</p>
+            </div>
+
+            <div class="p-2.5 rounded-lg border transition ${homeSelected ? 'bg-emerald-500/12 border-emerald-500/50' : awaySelected ? 'bg-[#0b0e14]/50 border-white/5 opacity-55' : 'bg-[#0b0e14] border-white/10'}">
+              <div class="font-extrabold text-emerald-400 mb-0.5 flex items-center justify-between">
+                <span>If ${home.name} wins:</span>
+                ${homeSelected ? '<span class="text-[9px] font-mono uppercase bg-emerald-500/20 px-1.5 py-0.2 rounded">Active Outcome</span>' : ''}
+              </div>
+              <p class="text-slate-300 leading-relaxed">${game.notes[home.id]}</p>
+            </div>
           </div>
         `;
-      };
-
-      box.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#F37121]"></span>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">
-              Scenario Breakdown · ${away.name} vs ${home.name}
-            </h3>
+      } else {
+        // Week 13 finale context
+        const pfEdge = away.pf >= home.pf ? away : home;
+        const pfDiff = Math.abs(away.pf - home.pf).toFixed(2);
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-wider text-[#F37121] font-bold">Week 13 Regular Season Finale</span>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white">
+                ${away.divLabel} #${away.baseSeed} ${away.name} vs. ${home.divLabel} #${home.baseSeed} ${home.name}
+              </h3>
+            </div>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
+              ${picked ? `Picked: ${getTeam(picked).name}` : 'Unpicked'}
+            </span>
           </div>
-          <span class="text-[10px] font-mono text-slate-400">Week ${game.week}</span>
-        </div>
-        <div class="space-y-2">
-          ${renderBranch(away, awayNote)}
-          ${renderBranch(home, homeNote)}
-        </div>
-      `;
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Final regular-season week before the <strong class="text-white">Week 14 #3-vs-#4 Play-In Game</strong>. Entering W12, <strong class="text-emerald-400">${pfEdge.name}</strong> holds a <span class="font-mono text-white font-bold">+${pfDiff} PF</span> tiebreaker edge (${away.name}: ${away.pf.toFixed(2)} PF · ${home.name}: ${home.pf.toFixed(2)} PF).
+          </p>
+        `;
+      }
     }
 
     function renderStandingsTable() {
       if (state.mainTab === 'matrix') return;
       const div = state.mainTab;
-      const standings = evaluateDivision(div);
+      const isLaw = div === 'ld';
+      const evaluated = evaluateDivision(div);
 
-      const pill = document.getElementById('standings-div-pill');
-      const title = document.getElementById('standings-div-title');
-      if (div === 'ld') {
-        pill.textContent = 'LD';
-        title.textContent = 'Law Division · Projected Standings';
-      } else {
-        pill.textContent = 'DD';
-        title.textContent = 'Diplomacy Division · Projected Standings';
-      }
+      // Update header labels
+      document.getElementById('standings-div-pill').textContent = isLaw ? 'LD' : 'DD';
+      document.getElementById('standings-div-title').textContent = isLaw
+        ? 'Law Division · Projected Standings'
+        : 'Diplomacy Division · Projected Standings';
+
+      const unpickedCount = GAMES.filter(g => g.divisions.includes(div) && state.picks[g.id] === null).length;
+      document.getElementById('standings-div-sub').textContent = unpickedCount === 0
+        ? 'All 8 division games picked · Final regular season order'
+        : `Exact path solver across ${1 << unpickedCount} remaining outcome combinations`;
 
       const tbody = document.getElementById('standings-table-body');
-      tbody.innerHTML = standings.map((t, idx) => {
-        // Exact color coding rules:
-        // Emerald Green (#10b981): Top 4 Playoff Spot or CLINCHED
-        // Amber (#f59e0b): ALIVE · IN HUNT (currently #5 in LD or #5-#7 in DD while having >0 paths to Top 4)
-        // Crimson Red (#ef4444): STRICTLY ONLY for ELIMINATED teams (0 paths to Top 4)
-        let rowBg = '';
-        let rankBadgeClass = '';
+      tbody.innerHTML = evaluated.map((t, idx) => {
+        let rowBg = 'hover:bg-white/[0.02]';
+        let rankBadgeClass = 'bg-slate-800 text-slate-300';
         let statusBadgeClass = '';
 
         if (t.statusType === 'top4') {
-          rowBg = 'bg-emerald-500/[0.04] hover:bg-emerald-500/[0.08]';
+          rowBg = 'bg-emerald-500/[0.06] hover:bg-emerald-500/[0.11]';
           rankBadgeClass = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-          statusBadgeClass = 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+          statusBadgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
         } else if (t.statusType === 'hunt') {
-          rowBg = 'bg-amber-500/[0.04] hover:bg-amber-500/[0.08]';
+          rowBg = 'bg-amber-500/[0.05] hover:bg-amber-500/[0.10]';
           rankBadgeClass = 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
-          statusBadgeClass = 'bg-amber-500/15 text-amber-300 border border-amber-500/35';
+          statusBadgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/35';
         } else {
-          rowBg = 'bg-rose-500/[0.05] hover:bg-rose-500/[0.09]';
+          rowBg = 'bg-rose-500/[0.06] hover:bg-rose-500/[0.10]';
           rankBadgeClass = 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
-          statusBadgeClass = 'bg-rose-500/15 text-rose-300 border border-rose-500/35';
+          statusBadgeClass = 'bg-rose-500/15 text-rose-300 border-rose-500/35';
         }
 
         const trendIcon = t.trend === 'up'
-          ? `<span class="text-emerald-400">↗</span>`
+          ? '<span class="text-emerald-400 ml-0.5">↗</span>'
           : t.trend === 'down'
-            ? `<span class="text-rose-400">↘</span>`
-            : `<span class="text-slate-500">→</span>`;
+            ? '<span class="text-rose-400 ml-0.5">↘</span>'
+            : '<span class="text-slate-500 ml-0.5">→</span>';
 
         const rowHtml = `
           <tr class="${rowBg} border-b border-white/5 transition">
@@ -959,9 +1041,9 @@
               </span>
             </td>
             <td class="py-2 px-1 sm:px-2">
-              <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5">
-                <span class="font-extrabold text-white text-xs sm:text-sm whitespace-nowrap">${t.name}</span>
-                <span class="inline-block w-fit font-mono text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.2 rounded border whitespace-nowrap ${statusBadgeClass}">
+              <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                <span class="font-extrabold text-white text-xs sm:text-sm">${t.name}</span>
+                <span class="inline-block font-mono text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.2 rounded border whitespace-nowrap ${statusBadgeClass}">
                   ${t.badgeText}
                 </span>
               </div>
@@ -972,10 +1054,10 @@
             <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs font-bold text-slate-200 tabular-nums whitespace-nowrap">
               ${t.pf.toFixed(2)}
             </td>
-            <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs text-slate-300 tabular-nums whitespace-nowrap">
+            <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs font-extrabold tabular-nums whitespace-nowrap" style="${getScoreHeatStyle(t.sznPpg, SZN_PPG_MIN, SZN_PPG_MAX)}">
               ${t.sznPpg.toFixed(2)}
             </td>
-            <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs text-slate-300 tabular-nums whitespace-nowrap">
+            <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs font-extrabold tabular-nums whitespace-nowrap" style="${getScoreHeatStyle(t.l3Ppg, L3_PPG_MIN, L3_PPG_MAX)}">
               ${t.l3Ppg.toFixed(2)}${trendIcon}
             </td>
           </tr>
@@ -1003,64 +1085,56 @@
     }
 
     function renderMatrix() {
-      // Update filter buttons
-      document.querySelectorAll('.matrix-filter-btn').forEach(btn => {
-        if (btn.dataset.mfilter === state.matrixFilter) {
-          btn.className = 'matrix-filter-btn px-3 py-1 rounded-md bg-[#F37121] text-slate-950 transition cursor-pointer';
-        } else {
-          btn.className = 'matrix-filter-btn px-3 py-1 rounded-md text-slate-300 hover:text-white transition cursor-pointer';
-        }
-      });
-
       const ldEval = evaluateDivision('ld');
       const ddEval = evaluateDivision('dd');
-      let combined = [...ldEval, ...ddEval];
+      let allEvaluated = [...ldEval, ...ddEval];
 
       if (state.matrixFilter !== 'all') {
-        combined = combined.filter(t => t.division === state.matrixFilter);
+        allEvaluated = allEvaluated.filter(t => t.division === state.matrixFilter);
       }
 
-      combined.sort((a, b) => {
-        const k = state.matrixSortKey;
-        let cmp = 0;
-        if (k === 'name' || k === 'division') {
-          cmp = String(a[k]).localeCompare(String(b[k]));
-          if (cmp === 0) cmp = a.projRank - b.projRank;
-        } else {
-          cmp = a[k] - b[k];
-          if (cmp === 0) cmp = b.pf - a.pf;
+      const key = state.matrixSortKey;
+      const asc = state.matrixSortAsc ? 1 : -1;
+
+      allEvaluated.sort((a, b) => {
+        if (key === 'name' || key === 'division') {
+          return a[key].localeCompare(b[key]) * asc;
         }
-        return state.matrixSortAsc ? cmp : -cmp;
+        return (a[key] - b[key]) * asc;
       });
 
       const tbody = document.getElementById('matrix-table-body');
-      tbody.innerHTML = combined.map(t => {
+      tbody.innerHTML = allEvaluated.map(t => {
         const divBadge = t.division === 'ld'
-          ? `<span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">LD #${t.projRank}</span>`
-          : `<span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">DD #${t.projRank}</span>`;
+          ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
 
-        const trendDisplay = t.trend === 'up'
-          ? `<span class="text-emerald-400 font-bold">#${t.l3Rank} ↗</span>`
+        const trendBadge = t.trend === 'up'
+          ? '<span class="text-emerald-400 font-bold">↗ Hot</span>'
           : t.trend === 'down'
-            ? `<span class="text-rose-400 font-bold">#${t.l3Rank} ↘</span>`
-            : `<span class="text-slate-400 font-bold">#${t.l3Rank} →</span>`;
+            ? '<span class="text-rose-400 font-bold">↘ Cold</span>'
+            : '<span class="text-slate-400">→ Steady</span>';
 
-        const sosColor = t.rosSos === 1
+        const sosColor = t.rosSos <= 3
           ? 'text-rose-400 font-extrabold'
           : t.rosSos >= 11
-            ? 'text-emerald-400 font-bold'
+            ? 'text-emerald-400 font-extrabold'
             : 'text-amber-300 font-bold';
 
         return `
-          <tr class="hover:bg-[#1a2130]/70 transition">
-            <td class="py-2.5 px-3">${divBadge}</td>
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-2.5 px-3">
+              <span class="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded border ${divBadge}">
+                ${t.divLabel} #${t.projRank}
+              </span>
+            </td>
             <td class="py-2.5 px-3 font-extrabold text-white">${t.name}</td>
-            <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-200 tabular-nums">${t.projWins}-${t.projLosses}</td>
-            <td class="py-2.5 px-3 text-right font-mono font-extrabold text-white tabular-nums">${t.pf.toFixed(2)}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-[#F37121] font-bold tabular-nums">${t.sznPpg.toFixed(2)}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-slate-200 font-bold tabular-nums">${t.l3Ppg.toFixed(2)}</td>
-            <td class="py-2.5 px-3 text-center font-mono">${trendDisplay}</td>
-            <td class="py-2.5 px-3 text-center font-mono ${sosColor}">#${t.rosSos}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-xs font-bold text-slate-200 tabular-nums">${t.projWins}-${t.projLosses}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs font-extrabold text-white tabular-nums">${t.pf.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs font-extrabold tabular-nums" style="${getScoreHeatStyle(t.sznPpg, SZN_PPG_MIN, SZN_PPG_MAX)}">${t.sznPpg.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs font-extrabold tabular-nums" style="${getScoreHeatStyle(t.l3Ppg, L3_PPG_MIN, L3_PPG_MAX)}">${t.l3Ppg.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-xs">#${t.l3Rank} ${trendBadge}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-xs ${sosColor}">#${t.rosSos}</td>
             <td class="py-2.5 px-3 text-xs text-slate-300">${t.w12Opp}</td>
             <td class="py-2.5 px-3 text-xs text-slate-300">${t.w13Opp}</td>
           </tr>
@@ -1069,68 +1143,11 @@
     }
 
     // =========================================================================
-    // 7. COPY CHAT RECAP & TOAST NOTIFICATION
-    // =========================================================================
-    function copyChatRecap() {
-      const ld = evaluateDivision('ld');
-      const dd = evaluateDivision('dd');
-      const hasPicks = Object.values(state.picks).some(v => v !== null);
-      const label = hasPicks ? 'PROJECTED' : 'THRU W11';
-
-      const formatLines = (list) => list.map(t =>
-        `#${t.projRank} ${t.name} (${t.projWins}-${t.projLosses} | ${t.pf.toFixed(2)} PF | Szn ${t.sznPpg.toFixed(1)} | L3 ${t.l3Ppg.toFixed(1)}) — ${t.badgeText}`
-      ).join('\n');
-
-      const text = [
-        `🏈 FLETCHER FANTASY FOOTBALL · 2026 FINALE (${label})`,
-        ``,
-        `LAW DIVISION (LD):`,
-        formatLines(ld),
-        ``,
-        `DIPLOMACY DIVISION (DD):`,
-        formatLines(dd),
-        ``,
-        `*PF reflects actual points scored through Week 11 (tiebreaker).`
-      ].join('\n');
-
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Chat Recap Copied!', 'Formatted standings & status badges ready for league chat.');
-      } catch (err) {
-        showToast('Copy Failed', 'Unable to access clipboard in this browser.');
-      }
-      document.body.removeChild(ta);
-    }
-
-    let toastTimeout = null;
-    function showToast(title, sub) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-title').textContent = title;
-      document.getElementById('toast-sub').textContent = sub;
-
-      el.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
-      el.classList.add('translate-y-0', 'opacity-100');
-
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        el.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
-        el.classList.remove('translate-y-0', 'opacity-100');
-      }, 2800);
-    }
-
-    // =========================================================================
-    // 8. MASTER RENDER
-    // =========================================================================
     // 7. MASTER RENDER
     // =========================================================================
     function renderAll() {
       renderTopNavigation();
+      renderMobilePaneToggle();
       renderWeekTabs();
       renderMatchupCards();
       renderScenarioBreakdown();
