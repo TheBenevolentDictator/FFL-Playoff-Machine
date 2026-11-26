@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fletcher Fantasy Football · 2026 Regular Season Finale & Playoff Machine</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            slateBg: '#0b0e14',
+            cardBg: '#131822',
+            cardElevated: '#1a2130',
+            brandOrange: '#F37121',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% -10%, rgba(243, 113, 33, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.06) 0%, transparent 38%);
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .team-pick-btn {
+      transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .team-pick-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Subtle custom scrollbar for tables */
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #283244;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F37121;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#F37121] selection:text-white pb-10">
+
+  <!-- Compact Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[#0b0e14]/92 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <!-- Brand + Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="px-2.5 py-1 rounded-lg bg-[#F37121] text-slate-950 font-black text-xs tracking-wider uppercase shrink-0 shadow-md shadow-[#F37121]/25">
+          FFL ’26
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base md:text-lg font-extrabold text-white tracking-tight truncate">
+            Fletcher Fantasy Football <span class="text-[#F37121]">·</span> 2026 Regular Season Finale & Playoff Machine
+          </h1>
+        </div>
+      </div>
+
+      <!-- Quick Simulation Preset Buttons (Single Line) -->
+      <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto">
+        <button onclick="applyPreset('favorites')" class="px-2 sm:px-3 py-1.5 rounded-lg bg-[#131822] hover:bg-[#1a2130] text-slate-200 hover:text-emerald-400 border border-white/10 hover:border-emerald-500/40 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer">
+          Pick Favorites
+        </button>
+        <button onclick="applyPreset('hot')" class="px-2 sm:px-3 py-1.5 rounded-lg bg-[#131822] hover:bg-[#1a2130] text-slate-200 hover:text-amber-400 border border-white/10 hover:border-amber-500/40 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer">
+          Pick Hot Teams
+        </button>
+        <button onclick="applyPreset('chaos')" class="px-2 sm:px-3 py-1.5 rounded-lg bg-[#131822] hover:bg-[#1a2130] text-slate-200 hover:text-[#F37121] border border-white/10 hover:border-[#F37121]/40 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer">
+          Pick Chaos
+        </button>
+        <button onclick="applyPreset('reset')" title="Reset All Picks" aria-label="Reset All Picks" class="p-1.5 rounded-lg bg-[#131822] hover:bg-[#1a2130] text-slate-300 hover:text-white border border-white/10 hover:border-white/25 shrink-0 transition cursor-pointer flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.25" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary View Tabs Bar -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between border-t border-white/5 overflow-x-auto">
+      <nav class="flex items-center gap-1 sm:gap-2 py-1.5" aria-label="Primary Views">
+        <button onclick="setMainTab('ld')" data-maintab="ld" class="main-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap">
+          <span>Law Division (LD)</span>
+          <span id="badge-ld-picks" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10">0/8</span>
+        </button>
+        <button onclick="setMainTab('dd')" data-maintab="dd" class="main-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap">
+          <span>Diplomacy Division (DD)</span>
+          <span id="badge-dd-picks" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10">0/8</span>
+        </button>
+        <button onclick="setMainTab('matrix')" data-maintab="matrix" class="main-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 whitespace-nowrap">
+          <span>All 14 League Matrix</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">14</span>
+        </button>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-2 text-[11px] font-mono text-slate-400">
+        <span>Total Picks:</span>
+        <span id="global-picks-counter" class="text-white font-bold">0/14</span>
+      </div>
+    </div>
+
+    <!-- Sticky Week 12 / Week 13 Sub-Navigation Bar (Underneath Division Tabs) -->
+    <div id="sticky-week-bar" class="border-t border-white/5 bg-[#0e121a]/95">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2">
+        <div class="grid grid-cols-2 bg-[#0b0e14] p-1 rounded-lg border border-white/10 w-full sm:w-auto sm:min-w-[340px]">
+          <button onclick="setWeekTab(12)" data-weektab="12" class="week-tab-btn py-1 px-3 rounded-md text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Week 12</span>
+            <span id="w12-tab-count" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/25">0/4</span>
+          </button>
+          <button onclick="setWeekTab(13)" data-weektab="13" class="week-tab-btn py-1 px-3 rounded-md text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>Week 13</span>
+            <span id="w13-tab-count" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/25">0/4</span>
+          </button>
+        </div>
+        <span class="hidden sm:inline text-[11px] font-mono text-slate-400">
+          Tap a team card to pick the winner
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1 & 2: DIVISION PLAYOFF MACHINE (LAW DIVISION OR DIPLOMACY DIV)  -->
+    <!-- ===================================================================== -->
+    <div id="division-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT PANEL (5 Cols): 4 Matchup Cards + Scenario Breakdown -->
+      <div class="lg:col-span-5 space-y-3">
+        <!-- 4 Compact Clickable Matchup Cards -->
+        <div class="bg-[#131822] border border-white/10 rounded-xl p-3 shadow-lg">
+          <div id="matchups-container" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Compact Scenario Breakdown Box -->
+        <div id="scenario-breakdown-box" class="bg-[#131822] border border-white/10 rounded-xl p-3.5 shadow-lg space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL (7 Cols): Compact High-Contrast Projected Standings Table -->
+      <div class="lg:col-span-7 bg-[#131822] border border-white/10 rounded-xl p-3.5 sm:p-4 shadow-lg space-y-3">
+        <!-- Standings Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <span id="standings-div-pill" class="px-2 py-0.5 rounded bg-[#F37121] text-slate-950 font-black text-xs tracking-wider uppercase">
+              LD
+            </span>
+            <div>
+              <h2 id="standings-div-title" class="text-sm sm:text-base font-extrabold text-white leading-tight">
+                Law Division · Projected Standings
+              </h2>
+              <p id="standings-div-sub" class="text-[11px] text-slate-400">
+                Exact combinatoric path solver active · Ranked by Wins, then PF (Thru W11)
+              </p>
+            </div>
+          </div>
+
+          <!-- Compact Status Legend Pills -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Top 4 / Clinched
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Alive · In Hunt
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Eliminated
+            </span>
+          </div>
+        </div>
+
+        <!-- Standings Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-white/10">
+                <th class="py-2 px-1 sm:px-2 w-7 sm:w-9 text-center">#</th>
+                <th class="py-2 px-1 sm:px-2">Manager</th>
+                <th class="py-2 px-1 sm:px-2 text-center">Rec</th>
+                <th class="py-2 px-1 sm:px-2 text-right">W11 PF</th>
+                <th class="py-2 px-1 sm:px-2 text-right">Szn PPG</th>
+                <th class="py-2 px-1 sm:px-2 text-right">L3 PPG</th>
+              </tr>
+            </thead>
+            <tbody id="standings-table-body" class="text-xs sm:text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Explicit Footnote & Postseason Structure -->
+        <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+          <p class="font-medium text-slate-300">
+            <span class="text-[#F37121] font-bold">*</span> PF reflects actual points scored through Week 11 (used as tiebreaker; future game scores are not assumed).
+          </p>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] text-slate-400 shrink-0">
+            <span>#1 Double Bye</span>
+            <span>•</span>
+            <span>#2 1st-Rd Bye</span>
+            <span>•</span>
+            <span>#3/#4 W14 Play-In</span>
+            <span>•</span>
+            <span>#6/#7 Peasant</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ALL 14 LEAGUE MATRIX (SORTABLE FULL-LEAGUE COMPARISON TABLE)  -->
+    <!-- ===================================================================== -->
+    <div id="matrix-workspace" class="hidden bg-[#131822] border border-white/10 rounded-xl p-3.5 sm:p-5 shadow-lg space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">
+            All 14 League Matrix <span class="text-[#F37121]">·</span> Advanced Scoring & Schedule Comparison
+          </h2>
+          <p class="text-xs text-slate-400">
+            Click any column header to sort · Season PF & PPG reflect actual Week 1–11 totals
+          </p>
+        </div>
+
+        <!-- Division Filter Pills -->
+        <div class="flex items-center bg-[#0b0e14] p-1 rounded-lg border border-white/10 text-xs font-bold self-start">
+          <button onclick="setMatrixFilter('all')" data-mfilter="all" class="matrix-filter-btn px-3 py-1 rounded-md bg-[#F37121] text-slate-950 transition cursor-pointer">
+            All 14
+          </button>
+          <button onclick="setMatrixFilter('ld')" data-mfilter="ld" class="matrix-filter-btn px-3 py-1 rounded-md text-slate-300 hover:text-white transition cursor-pointer">
+            Law (7)
+          </button>
+          <button onclick="setMatrixFilter('dd')" data-mfilter="dd" class="matrix-filter-btn px-3 py-1 rounded-md text-slate-300 hover:text-white transition cursor-pointer">
+            Diplomacy (7)
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border border-white/10">
+        <table class="w-full text-left border-collapse min-w-[840px]">
+          <thead>
+            <tr class="bg-[#0b0e14] text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-white/10 select-none">
+              <th onclick="sortMatrix('division')" class="py-2.5 px-3 cursor-pointer hover:text-white">Div / Seed ↕</th>
+              <th onclick="sortMatrix('name')" class="py-2.5 px-3 cursor-pointer hover:text-white">Manager ↕</th>
+              <th onclick="sortMatrix('projWins')" class="py-2.5 px-3 text-center cursor-pointer hover:text-white">Proj. Rec ↕</th>
+              <th onclick="sortMatrix('pf')" class="py-2.5 px-3 text-right cursor-pointer hover:text-white">Season PF (W11) ↕</th>
+              <th onclick="sortMatrix('sznPpg')" class="py-2.5 px-3 text-right cursor-pointer hover:text-white">Szn PPG ↕</th>
+              <th onclick="sortMatrix('l3Ppg')" class="py-2.5 px-3 text-right cursor-pointer hover:text-white">L3 PPG (Wk 9–11) ↕</th>
+              <th onclick="sortMatrix('l3Rank')" class="py-2.5 px-3 text-center cursor-pointer hover:text-white">L3 Rank / Trend ↕</th>
+              <th onclick="sortMatrix('rosSos')" class="py-2.5 px-3 text-center cursor-pointer hover:text-white">ROS SOS ↕</th>
+              <th class="py-2.5 px-3">W12 Opp</th>
+              <th class="py-2.5 px-3">W13 Opp</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-table-body" class="divide-y divide-white/5 text-xs sm:text-sm">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-slate-400">
+        <span class="text-[#F37121] font-bold">Note:</span> ROS SOS ranks remaining schedule difficulty from <strong class="text-slate-200">#1 (Toughest)</strong> to <strong class="text-slate-200">#14 (Easiest)</strong>. PF reflects actual points scored through Week 11.
+      </p>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT TEAM DATA (THRU WEEK 11 — STRICTLY IMMUTABLE PF & PPG)
+    // =========================================================================
+    const TEAMS = [
+      // Law Division (LD)
+      { id: 'cornelius', division: 'ld', divLabel: 'LD', baseSeed: 1, name: 'Cornelius', wins: 9, losses: 2, pf: 1425.22, sznPpg: 129.57, l3Ppg: 125.63, l3Rank: 6, trend: 'flat', rosSos: 5, w12Opp: 'Rafi (#7)', w13Opp: 'Alex (#5)' },
+      { id: 'rafi',      division: 'ld', divLabel: 'LD', baseSeed: 2, name: 'Rafi',      wins: 8, losses: 3, pf: 1361.66, sznPpg: 123.79, l3Ppg: 131.83, l3Rank: 3, trend: 'up',   rosSos: 1, w12Opp: 'Cornelius (#1)', w13Opp: 'Courtney (#10)' },
+      { id: 'lana',      division: 'ld', divLabel: 'LD', baseSeed: 3, name: 'Lana',      wins: 6, losses: 5, pf: 1333.66, sznPpg: 121.24, l3Ppg: 129.26, l3Rank: 5, trend: 'up',   rosSos: 10, w12Opp: 'Iain [DD] (#2)', w13Opp: 'Nigel (#13)' },
+      { id: 'alex',      division: 'ld', divLabel: 'LD', baseSeed: 4, name: 'Alex',      wins: 5, losses: 6, pf: 1354.54, sznPpg: 123.14, l3Ppg: 95.13,  l3Rank: 13, trend: 'down', rosSos: 1, w12Opp: 'Courtney (#10)', w13Opp: 'Cornelius (#1)' },
+      { id: 'courtney',  division: 'ld', divLabel: 'LD', baseSeed: 5, name: 'Courtney',  wins: 5, losses: 6, pf: 1323.36, sznPpg: 120.31, l3Ppg: 130.71, l3Rank: 4, trend: 'up',   rosSos: 5, w12Opp: 'Alex (#5)', w13Opp: 'Rafi (#7)' },
+      { id: 'nigel',     division: 'ld', divLabel: 'LD', baseSeed: 6, name: 'Nigel',     wins: 2, losses: 9, pf: 1149.88, sznPpg: 104.53, l3Ppg: 93.05,  l3Rank: 14, trend: 'flat', rosSos: 12, w12Opp: 'Matt (#14)', w13Opp: 'Lana (#5)' },
+      { id: 'matt',      division: 'ld', divLabel: 'LD', baseSeed: 7, name: 'Matt',      wins: 1, losses: 10, pf: 1162.44, sznPpg: 105.68, l3Ppg: 101.35, l3Rank: 11, trend: 'flat', rosSos: 13, w12Opp: 'Nigel (#13)', w13Opp: 'Kinsey [DD] (#12)' },
+
+      // Diplomacy Division (DD)
+      { id: 'iain',      division: 'dd', divLabel: 'DD', baseSeed: 1, name: 'Iain',      wins: 7, losses: 4, pf: 1437.68, sznPpg: 130.70, l3Ppg: 116.45, l3Rank: 8, trend: 'down', rosSos: 11, w12Opp: 'Lana [LD] (#5)', w13Opp: 'Jim (#11)' },
+      { id: 'jim',       division: 'dd', divLabel: 'DD', baseSeed: 2, name: 'Jim',       wins: 7, losses: 4, pf: 1317.62, sznPpg: 119.78, l3Ppg: 110.07, l3Rank: 10, trend: 'down', rosSos: 9, w12Opp: 'Kinsey (#12)', w13Opp: 'Iain (#2)' },
+      { id: 'max',       division: 'dd', divLabel: 'DD', baseSeed: 3, name: 'Max',       wins: 6, losses: 5, pf: 1443.76, sznPpg: 131.25, l3Ppg: 96.61,  l3Rank: 12, trend: 'down', rosSos: 7, w12Opp: 'Bill (#9)', w13Opp: 'John (#4)' },
+      { id: 'bill',      division: 'dd', divLabel: 'DD', baseSeed: 4, name: 'Bill',      wins: 6, losses: 5, pf: 1345.54, sznPpg: 122.32, l3Ppg: 140.73, l3Rank: 1, trend: 'up',   rosSos: 1, w12Opp: 'Max (#3)', w13Opp: 'Yliana (#8)' },
+      { id: 'kinsey',    division: 'dd', divLabel: 'DD', baseSeed: 5, name: 'Kinsey',    wins: 6, losses: 5, pf: 1211.56, sznPpg: 110.14, l3Ppg: 121.24, l3Rank: 7, trend: 'up',   rosSos: 13, w12Opp: 'Jim (#11)', w13Opp: 'Matt [LD] (#14)' },
+      { id: 'yliana',    division: 'dd', divLabel: 'DD', baseSeed: 6, name: 'Yliana',    wins: 5, losses: 6, pf: 1391.82, sznPpg: 126.53, l3Ppg: 136.57, l3Rank: 2, trend: 'up',   rosSos: 7, w12Opp: 'John (#4)', w13Opp: 'Bill (#9)' },
+      { id: 'john',      division: 'dd', divLabel: 'DD', baseSeed: 7, name: 'John',      wins: 4, losses: 7, pf: 1373.86, sznPpg: 124.90, l3Ppg: 113.00, l3Rank: 9, trend: 'down', rosSos: 1, w12Opp: 'Yliana (#8)', w13Opp: 'Max (#3)' },
+    ];
+
+    // =========================================================================
+    // 2. EXACT 14-GAME SCHEDULE & SCENARIO NOTES
+    // =========================================================================
+    const GAMES = [
+      // Week 12 (7 Games)
+      {
+        id: 'w12_ld1',
+        week: 12,
+        divisions: ['ld'],
+        tag: '#1 SEED & DOUBLE BYE',
+        isCross: false,
+        awayId: 'cornelius',
+        homeId: 'rafi',
+        notes: {
+          cornelius: 'Locks up #1 seed & Double Bye; Rafi stays #2 unless Lana jumps him into W14 Play-In.',
+          rafi: 'Both clinch Top-2 seeds; #1 seed & Double Bye comes down to Week 13; Lana’s ceiling becomes #3 Play-In.'
+        }
+      },
+      {
+        id: 'w12_cross',
+        week: 12,
+        divisions: ['ld', 'dd'],
+        tag: 'CROSS-DIV',
+        isCross: true,
+        awayId: 'lana',
+        homeId: 'iain',
+        notes: {
+          lana: 'Lana locks up a LD playoff spot (and stays alive for #2); triggers MAXIMUM CHAOS in DD where W13 Iain vs Jim could decide #1 and Max jumps back into the #1 seed race via his league-best PF tiebreaker.',
+          iain: 'LD’s 3-4-5 seeds enter Full Chaos Mode for W13; Iain stays in pole position for DD #1 & Double Bye and locks up a DD playoff spot.'
+        }
+      },
+      {
+        id: 'w12_ld2',
+        week: 12,
+        divisions: ['ld'],
+        tag: 'W14 PLAY-IN BUBBLE',
+        isCross: false,
+        awayId: 'alex',
+        homeId: 'courtney',
+        notes: {
+          alex: 'Alex likely locks up a W14 Play-In spot barring a W13 collapse; Courtney is on the brink and needs major W13 help.',
+          courtney: 'Lana & Courtney become the likely W14 Play-In matchup; Alex needs plenty of W13 help to knock one of them out.'
+        }
+      },
+      {
+        id: 'w12_ld3',
+        week: 12,
+        divisions: ['ld'],
+        tag: 'PEASANT SEEDING',
+        isCross: false,
+        awayId: 'nigel',
+        homeId: 'matt',
+        notes: {
+          nigel: 'Tracksuit Mafia locks in the #6 seed for Peasant Playoffs positioning.',
+          matt: 'The 6/7 seeds (critical for Peasant Playoffs positioning) will be decided in Week 13.'
+        }
+      },
+      {
+        id: 'w12_dd1',
+        week: 12,
+        divisions: ['dd'],
+        tag: 'PLAYOFF & TIEBREAKER TRAP',
+        isCross: false,
+        awayId: 'jim',
+        homeId: 'kinsey',
+        notes: {
+          jim: 'Clinches a DD playoff spot, turns W13 vs Iain into a win-and-#1 showdown, and leaves Kinsey in deep trouble due to her #12 PF tiebreaker.',
+          kinsey: 'Puts Kinsey in great playoff shape despite her low PF; Jim drops from #1 seed contention to potentially needing to beat #1 Iain in W13 just to make the playoffs.'
+        }
+      },
+      {
+        id: 'w12_dd2',
+        week: 12,
+        divisions: ['dd'],
+        tag: 'TOP-SEED CLASH',
+        isCross: false,
+        awayId: 'max',
+        homeId: 'bill',
+        notes: {
+          max: 'Clinches a playoff spot, stays alive for #1 (if Iain & Jim don’t both win), and sets up W13 BILLIANA as a massive stakes showdown.',
+          bill: 'Pure W13 chaos — Bill’s W13 game vs Yliana could land him anywhere from the #1 seed Double Bye to #6 and out of the playoffs entirely.'
+        }
+      },
+      {
+        id: 'w12_dd3',
+        week: 12,
+        divisions: ['dd'],
+        tag: 'SURVIVAL & BILLIANA SETUP',
+        isCross: false,
+        awayId: 'yliana',
+        homeId: 'john',
+        notes: {
+          yliana: 'Eliminates John from playoff contention and sets up W13 BILLIANA as a high-stakes "Loser Leaves Town" play-in to reach the play-in.',
+          john: 'Keeps John’s narrow minefield alive — he can still finish 6-7 and win the 4-way tiebreaker (over Kinsey, Bill, Yliana) with a W13 win over Max, Kinsey & Bill both losing out, and overtaking Yliana in PF.'
+        }
+      },
+
+      // Week 13 (7 Games)
+      {
+        id: 'w13_ld1',
+        week: 13,
+        divisions: ['ld'],
+        tag: 'LD FINALE',
+        isCross: false,
+        awayId: 'cornelius',
+        homeId: 'alex'
+      },
+      {
+        id: 'w13_ld2',
+        week: 13,
+        divisions: ['ld'],
+        tag: 'LD FINALE',
+        isCross: false,
+        awayId: 'rafi',
+        homeId: 'courtney'
+      },
+      {
+        id: 'w13_ld3',
+        week: 13,
+        divisions: ['ld'],
+        tag: 'LD FINALE',
+        isCross: false,
+        awayId: 'lana',
+        homeId: 'nigel'
+      },
+      {
+        id: 'w13_cross',
+        week: 13,
+        divisions: ['ld', 'dd'],
+        tag: 'CROSS-DIV',
+        isCross: true,
+        awayId: 'matt',
+        homeId: 'kinsey'
+      },
+      {
+        id: 'w13_dd1',
+        week: 13,
+        divisions: ['dd'],
+        tag: 'DD FINALE',
+        isCross: false,
+        awayId: 'iain',
+        homeId: 'jim'
+      },
+      {
+        id: 'w13_dd2',
+        week: 13,
+        divisions: ['dd'],
+        tag: 'DD FINALE',
+        isCross: false,
+        awayId: 'max',
+        homeId: 'john'
+      },
+      {
+        id: 'w13_dd3',
+        week: 13,
+        divisions: ['dd'],
+        tag: 'BILLIANA',
+        isCross: false,
+        awayId: 'bill',
+        homeId: 'yliana'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      mainTab: 'ld',          // 'ld' | 'dd' | 'matrix'
+      weekTab: 12,            // 12 | 13
+      picks: {},              // { gameId: winnerTeamId | null }
+      focusedGameByTab: {
+        'ld_12': 'w12_ld1',
+        'ld_13': 'w13_ld1',
+        'dd_12': 'w12_cross',
+        'dd_13': 'w13_dd3'
+      },
+      matrixFilter: 'all',    // 'all' | 'ld' | 'dd'
+      matrixSortKey: 'pf',
+      matrixSortAsc: false
+    };
+
+    GAMES.forEach(g => {
+      state.picks[g.id] = null;
+    });
+
+    function getTeam(id) {
+      return TEAMS.find(t => t.id === id);
+    }
+
+    function getGamesFor(div, week) {
+      return GAMES.filter(g => g.divisions.includes(div) && g.week === week);
+    }
+
+    // =========================================================================
+    // 4. EXACT COMBINATORIC PATH SOLVER (2^k OVER UNPICKED GAMES)
+    // =========================================================================
+    function evaluateDivision(div) {
+      const divTeams = TEAMS.filter(t => t.division === div);
+
+      // Step 1: Compute current projected W-L from user picks (PF stays strictly locked at W11 PF!)
+      const currentWins = {};
+      const currentLosses = {};
+      divTeams.forEach(t => {
+        currentWins[t.id] = t.wins;
+        currentLosses[t.id] = t.losses;
+      });
+
+      GAMES.forEach(g => {
+        const w = state.picks[g.id];
+        if (!w) return;
+        if (currentWins[g.awayId] !== undefined) {
+          if (w === g.awayId) currentWins[g.awayId]++;
+          else currentLosses[g.awayId]++;
+        }
+        if (currentWins[g.homeId] !== undefined) {
+          if (w === g.homeId) currentWins[g.homeId]++;
+          else currentLosses[g.homeId]++;
+        }
+      });
+
+      // Rank teams strictly by Win Percentage (wins / gamesPlayed) DESC, then Total Wins DESC, then W11 PF DESC
+      const ranked = divTeams.map(t => {
+        const projWins = currentWins[t.id];
+        const projLosses = currentLosses[t.id];
+        const gamesPlayed = projWins + projLosses;
+        const winPct = gamesPlayed > 0 ? projWins / gamesPlayed : 0;
+        return {
+          ...t,
+          projWins,
+          projLosses,
+          winPct
+        };
+      }).sort((a, b) => {
+        if (Math.abs(b.winPct - a.winPct) > 1e-9) return b.winPct - a.winPct;
+        if (b.projWins !== a.projWins) return b.projWins - a.projWins;
+        return b.pf - a.pf;
+      });
+
+      // Step 2: Combinatoric Top-4 eligibility solver across all 2^k remaining unpicked games
+      const unpickedDivGames = GAMES.filter(g => g.divisions.includes(div) && state.picks[g.id] === null);
+      const k = unpickedDivGames.length;
+      const totalCombos = 1 << k;
+
+      const canMakeTop4 = {};
+      const clinchedTop4 = {};
+
+      divTeams.forEach(t => {
+        canMakeTop4[t.id] = false;
+        clinchedTop4[t.id] = true;
+      });
+
+      for (let mask = 0; mask < totalCombos; mask++) {
+        const simWins = { ...currentWins };
+
+        for (let bit = 0; bit < k; bit++) {
+          const g = unpickedDivGames[bit];
+          const winnerId = ((mask >> bit) & 1) === 0 ? g.awayId : g.homeId;
+          if (simWins[winnerId] !== undefined) simWins[winnerId]++;
+        }
+
+        // Because Week 13 PF tiebreakers are open until games are played:
+        // - Team can finish Top 4 in this outcome iff strictlyAhead < 4
+        // - Team is guaranteed Top 4 in this outcome iff strictlyAhead + tiedWith <= 3
+        divTeams.forEach(t => {
+          const myWins = simWins[t.id];
+          let strictlyAhead = 0;
+          let tiedWith = 0;
+
+          divTeams.forEach(other => {
+            if (other.id === t.id) return;
+            if (simWins[other.id] > myWins) strictlyAhead++;
+            else if (simWins[other.id] === myWins) tiedWith++;
+          });
+
+          if (strictlyAhead < 4) {
+            canMakeTop4[t.id] = true;
+          }
+          if (strictlyAhead + tiedWith > 3) {
+            clinchedTop4[t.id] = false;
+          }
+        });
+      }
+
+      // Attach exact status badge & color coding to each ranked team
+      return ranked.map((t, idx) => {
+        const projRank = idx + 1;
+        const alive = canMakeTop4[t.id];
+        const clinched = alive && clinchedTop4[t.id];
+
+        let statusType = 'eliminated'; // 'top4' | 'hunt' | 'eliminated'
+        let badgeText = '';
+
+        if (!alive) {
+          statusType = 'eliminated';
+          badgeText = 'Eliminated';
+        } else if (projRank <= 4) {
+          statusType = 'top4';
+          badgeText = clinched ? 'Clinched' : 'Top 4 · Alive';
+        } else {
+          statusType = 'hunt';
+          badgeText = 'Alive · In Hunt';
+        }
+
+        return {
+          ...t,
+          projRank,
+          alive,
+          clinchedTop4: clinched,
+          statusType,
+          badgeText
+        };
+      });
+    }
+
+    // =========================================================================
+    // 5. INTERACTION HANDLERS
+    // =========================================================================
+    function setMainTab(tab) {
+      state.mainTab = tab;
+      renderAll();
+    }
+
+    function setWeekTab(week) {
+      state.weekTab = week;
+      renderAll();
+    }
+
+    function focusGame(gameId) {
+      const key = `${state.mainTab}_${state.weekTab}`;
+      state.focusedGameByTab[key] = gameId;
+      renderScenarioBreakdown();
+      renderMatchupCards();
+    }
+
+    function pickWinner(event, gameId, teamId) {
+      event.stopPropagation();
+      const key = `${state.mainTab}_${state.weekTab}`;
+      state.focusedGameByTab[key] = gameId;
+      state.picks[gameId] = (state.picks[gameId] === teamId) ? null : teamId;
+      renderAll();
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'reset') {
+        GAMES.forEach(g => { state.picks[g.id] = null; });
+      } else if (mode === 'favorites') {
+        // Higher Total Season PF wins
+        GAMES.forEach(g => {
+          const away = getTeam(g.awayId);
+          const home = getTeam(g.homeId);
+          state.picks[g.id] = away.pf >= home.pf ? away.id : home.id;
+        });
+      } else if (mode === 'hot') {
+        // Higher Last 3 Weeks (Wk 9-11) PPG wins
+        GAMES.forEach(g => {
+          const away = getTeam(g.awayId);
+          const home = getTeam(g.homeId);
+          state.picks[g.id] = away.l3Ppg >= home.l3Ppg ? away.id : home.id;
+        });
+      } else if (mode === 'chaos') {
+        // Lower Total Season PF (underdog) wins
+        GAMES.forEach(g => {
+          const away = getTeam(g.awayId);
+          const home = getTeam(g.homeId);
+          state.picks[g.id] = away.pf < home.pf ? away.id : home.id;
+        });
+      }
+      renderAll();
+    }
+
+    function setMatrixFilter(filter) {
+      state.matrixFilter = filter;
+      renderMatrix();
+    }
+
+    function sortMatrix(key) {
+      if (state.matrixSortKey === key) {
+        state.matrixSortAsc = !state.matrixSortAsc;
+      } else {
+        state.matrixSortKey = key;
+        state.matrixSortAsc = (key === 'name' || key === 'division' || key === 'l3Rank' || key === 'rosSos');
+      }
+      renderMatrix();
+    }
+
+    // =========================================================================
+    // 6. RENDER FUNCTIONS
+    // =========================================================================
+    function renderTopNavigation() {
+      // Update primary tab buttons
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.maintab === state.mainTab;
+        if (isActive) {
+          btn.className = 'main-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-[#F37121] text-slate-950 shadow-sm transition cursor-pointer flex items-center gap-2 whitespace-nowrap';
+        } else {
+          btn.className = 'main-tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer flex items-center gap-2 whitespace-nowrap';
+        }
+      });
+
+      // Pick counters
+      const ldGames = GAMES.filter(g => g.divisions.includes('ld'));
+      const ddGames = GAMES.filter(g => g.divisions.includes('dd'));
+      const ldPicked = ldGames.filter(g => state.picks[g.id] !== null).length;
+      const ddPicked = ddGames.filter(g => state.picks[g.id] !== null).length;
+      const totalPicked = GAMES.filter(g => state.picks[g.id] !== null).length;
+
+      document.getElementById('badge-ld-picks').textContent = `${ldPicked}/8`;
+      document.getElementById('badge-dd-picks').textContent = `${ddPicked}/8`;
+      document.getElementById('global-picks-counter').textContent = `${totalPicked}/14`;
+
+      // Toggle workspace visibility
+      const divWorkspace = document.getElementById('division-workspace');
+      const matrixWorkspace = document.getElementById('matrix-workspace');
+      const stickyWeekBar = document.getElementById('sticky-week-bar');
+      if (state.mainTab === 'matrix') {
+        divWorkspace.classList.add('hidden');
+        matrixWorkspace.classList.remove('hidden');
+        stickyWeekBar.classList.add('hidden');
+      } else {
+        divWorkspace.classList.remove('hidden');
+        matrixWorkspace.classList.add('hidden');
+        stickyWeekBar.classList.remove('hidden');
+      }
+    }
+
+    function renderWeekTabs() {
+      if (state.mainTab === 'matrix') return;
+      const div = state.mainTab;
+      const w12Games = getGamesFor(div, 12);
+      const w13Games = getGamesFor(div, 13);
+      const w12Count = w12Games.filter(g => state.picks[g.id] !== null).length;
+      const w13Count = w13Games.filter(g => state.picks[g.id] !== null).length;
+
+      document.getElementById('w12-tab-count').textContent = `${w12Count}/4 Picked`;
+      document.getElementById('w13-tab-count').textContent = `${w13Count}/4 Picked`;
+
+      document.querySelectorAll('.week-tab-btn').forEach(btn => {
+        const w = Number(btn.dataset.weektab);
+        if (w === state.weekTab) {
+          btn.className = 'week-tab-btn py-1 px-3 rounded-md text-xs font-extrabold bg-[#1a2130] text-white border border-[#F37121]/50 shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5';
+        } else {
+          btn.className = 'week-tab-btn py-1 px-3 rounded-md text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer flex items-center justify-center gap-1.5';
+        }
+      });
+    }
+
+    function renderMatchupCards() {
+      if (state.mainTab === 'matrix') return;
+      const div = state.mainTab;
+      const week = state.weekTab;
+      const games = getGamesFor(div, week);
+      const focusKey = `${div}_${week}`;
+      if (!games.some(g => g.id === state.focusedGameByTab[focusKey])) {
+        state.focusedGameByTab[focusKey] = games[0].id;
+      }
+      const focusedId = state.focusedGameByTab[focusKey];
+
+      const container = document.getElementById('matchups-container');
+      container.innerHTML = games.map(g => {
+        const away = getTeam(g.awayId);
+        const home = getTeam(g.homeId);
+        const picked = state.picks[g.id];
+        const isFocused = g.id === focusedId;
+
+        const renderTeamPill = (team) => {
+          const isWinner = picked === team.id;
+          const isLoser = picked !== null && picked !== team.id;
+
+          return `
+            <button type="button"
+              onclick="pickWinner(event, '${g.id}', '${team.id}')"
+              aria-pressed="${isWinner}"
+              class="team-pick-btn group w-full min-w-0 px-2.5 py-2 rounded-lg border text-left flex items-start gap-2 cursor-pointer select-none overflow-hidden hover:-translate-y-0.5
+              ${isWinner
+                ? 'bg-emerald-500/15 border-emerald-500/80 border-l-4 border-l-emerald-400 text-white shadow-md shadow-emerald-950/40'
+                : isLoser
+                  ? 'bg-[#0b0e14]/60 border-white/5 text-slate-400 opacity-45 hover:opacity-90'
+                  : 'bg-[#0b0e14] hover:bg-[#1a2130] border-white/12 hover:border-emerald-500/45 text-slate-200'}">
+              <!-- Clear Radio / Checkmark Indicator Circle -->
+              <span class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition
+                ${isWinner
+                  ? 'bg-emerald-500 border border-emerald-300 text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)]'
+                  : 'border-2 border-slate-500 group-hover:border-emerald-400/80 bg-transparent'}">
+                ${isWinner ? `<svg class="w-2.5 h-2.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>` : ''}
+              </span>
+
+              <!-- Manager Name & Wrapped Stats Inside Card Bounds -->
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm font-extrabold text-white leading-tight break-words">
+                  ${team.name}
+                </div>
+                <div class="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[10px] font-mono text-slate-400 tabular-nums leading-snug mt-0.5">
+                  <span class="font-bold ${team.division === 'ld' ? 'text-sky-300' : 'text-emerald-300'}">${team.divLabel} #${team.baseSeed}</span>
+                  <span>·</span>
+                  <span>${team.wins}-${team.losses}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-mono tabular-nums leading-snug mt-0.5">
+                  <span class="text-slate-300">PPG ${team.sznPpg.toFixed(1)}</span>
+                  <span class="text-slate-600">|</span>
+                  <span class="text-amber-300/90">L3W ${team.l3Ppg.toFixed(1)}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        };
+
+        return `
+          <div onclick="focusGame('${g.id}')"
+            class="rounded-xl p-2.5 border transition cursor-pointer ${isFocused ? 'bg-[#1a2130]/90 border-[#F37121]/60' : 'bg-[#0b0e14]/70 border-white/10 hover:border-white/20'}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded ${g.isCross ? 'bg-[#F37121]/20 text-[#F37121] border border-[#F37121]/35' : 'bg-white/5 text-slate-400'}">
+                  ${g.tag}
+                </span>
+              </div>
+              <span class="text-[10px] font-mono ${isFocused ? 'text-[#F37121] font-bold' : 'text-slate-500'}">
+                ${isFocused ? '● VIEWING STAKES' : 'TAP FOR STAKES'}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${renderTeamPill(away)}
+              ${renderTeamPill(home)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderScenarioBreakdown() {
+      if (state.mainTab === 'matrix') return;
+      const div = state.mainTab;
+      const week = state.weekTab;
+      const games = getGamesFor(div, week);
+      const focusKey = `${div}_${week}`;
+      const focusedId = state.focusedGameByTab[focusKey] || games[0].id;
+      const game = GAMES.find(g => g.id === focusedId) || games[0];
+
+      const away = getTeam(game.awayId);
+      const home = getTeam(game.homeId);
+      const picked = state.picks[game.id];
+
+      const box = document.getElementById('scenario-breakdown-box');
+
+      // Week 12 games have exact commissioner scenario notes; Week 13 games show live head-to-head tiebreaker & form stakes
+      const awayNote = game.notes
+        ? game.notes[away.id]
+        : `${away.name} (${away.wins}-${away.losses} base, ${away.pf.toFixed(2)} W11 PF) ${away.pf >= home.pf ? `holds a +${(away.pf - home.pf).toFixed(2)} PF tiebreaker edge over ${home.name}` : `trails ${home.name} by ${(home.pf - away.pf).toFixed(2)} PF`}. Szn PPG: ${away.sznPpg.toFixed(2)} | L3 PPG: ${away.l3Ppg.toFixed(2)} (#${away.l3Rank}).`;
+
+      const homeNote = game.notes
+        ? game.notes[home.id]
+        : `${home.name} (${home.wins}-${home.losses} base, ${home.pf.toFixed(2)} W11 PF) ${home.pf >= away.pf ? `holds a +${(home.pf - away.pf).toFixed(2)} PF tiebreaker edge over ${away.name}` : `trails ${away.name} by ${(away.pf - home.pf).toFixed(2)} PF`}. Szn PPG: ${home.sznPpg.toFixed(2)} | L3 PPG: ${home.l3Ppg.toFixed(2)} (#${home.l3Rank}).`;
+
+      const renderBranch = (team, text) => {
+        const isPicked = picked === team.id;
+        const isOtherPicked = picked !== null && picked !== team.id;
+        return `
+          <div class="rounded-lg p-2.5 border transition ${isPicked ? 'bg-[#F37121]/12 border-[#F37121]/50' : isOtherPicked ? 'bg-[#0b0e14]/50 border-white/5 opacity-55' : 'bg-[#0b0e14] border-white/10'}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-extrabold ${isPicked ? 'text-[#F37121]' : 'text-white'}">
+                If ${team.name} Wins:
+              </span>
+              ${isPicked ? `<span class="text-[9px] font-mono font-extrabold px-1.5 py-0.2 rounded bg-[#F37121] text-slate-950">ACTIVE PICK</span>` : ''}
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+              ${text}
+            </p>
+          </div>
+        `;
+      };
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#F37121]"></span>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">
+              Scenario Breakdown · ${away.name} vs ${home.name}
+            </h3>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400">Week ${game.week}</span>
+        </div>
+        <div class="space-y-2">
+          ${renderBranch(away, awayNote)}
+          ${renderBranch(home, homeNote)}
+        </div>
+      `;
+    }
+
+    function renderStandingsTable() {
+      if (state.mainTab === 'matrix') return;
+      const div = state.mainTab;
+      const standings = evaluateDivision(div);
+
+      const pill = document.getElementById('standings-div-pill');
+      const title = document.getElementById('standings-div-title');
+      if (div === 'ld') {
+        pill.textContent = 'LD';
+        title.textContent = 'Law Division · Projected Standings';
+      } else {
+        pill.textContent = 'DD';
+        title.textContent = 'Diplomacy Division · Projected Standings';
+      }
+
+      const tbody = document.getElementById('standings-table-body');
+      tbody.innerHTML = standings.map((t, idx) => {
+        // Exact color coding rules:
+        // Emerald Green (#10b981): Top 4 Playoff Spot or CLINCHED
+        // Amber (#f59e0b): ALIVE · IN HUNT (currently #5 in LD or #5-#7 in DD while having >0 paths to Top 4)
+        // Crimson Red (#ef4444): STRICTLY ONLY for ELIMINATED teams (0 paths to Top 4)
+        let rowBg = '';
+        let rankBadgeClass = '';
+        let statusBadgeClass = '';
+
+        if (t.statusType === 'top4') {
+          rowBg = 'bg-emerald-500/[0.04] hover:bg-emerald-500/[0.08]';
+          rankBadgeClass = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          statusBadgeClass = 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+        } else if (t.statusType === 'hunt') {
+          rowBg = 'bg-amber-500/[0.04] hover:bg-amber-500/[0.08]';
+          rankBadgeClass = 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          statusBadgeClass = 'bg-amber-500/15 text-amber-300 border border-amber-500/35';
+        } else {
+          rowBg = 'bg-rose-500/[0.05] hover:bg-rose-500/[0.09]';
+          rankBadgeClass = 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          statusBadgeClass = 'bg-rose-500/15 text-rose-300 border border-rose-500/35';
+        }
+
+        const trendIcon = t.trend === 'up'
+          ? `<span class="text-emerald-400">↗</span>`
+          : t.trend === 'down'
+            ? `<span class="text-rose-400">↘</span>`
+            : `<span class="text-slate-500">→</span>`;
+
+        const rowHtml = `
+          <tr class="${rowBg} border-b border-white/5 transition">
+            <td class="py-2 px-1 sm:px-2 text-center">
+              <span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-md font-mono text-[11px] sm:text-xs font-extrabold ${rankBadgeClass}">
+                ${t.projRank}
+              </span>
+            </td>
+            <td class="py-2 px-1 sm:px-2">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5">
+                <span class="font-extrabold text-white text-xs sm:text-sm whitespace-nowrap">${t.name}</span>
+                <span class="inline-block w-fit font-mono text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.2 rounded border whitespace-nowrap ${statusBadgeClass}">
+                  ${t.badgeText}
+                </span>
+              </div>
+            </td>
+            <td class="py-2 px-1 sm:px-2 text-center font-mono text-[11px] sm:text-xs font-extrabold text-white tabular-nums whitespace-nowrap">
+              ${t.projWins}-${t.projLosses}
+            </td>
+            <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs font-bold text-slate-200 tabular-nums whitespace-nowrap">
+              ${t.pf.toFixed(2)}
+            </td>
+            <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs text-slate-300 tabular-nums whitespace-nowrap">
+              ${t.sznPpg.toFixed(2)}
+            </td>
+            <td class="py-2 px-1 sm:px-2 text-right font-mono text-[11px] sm:text-xs text-slate-300 tabular-nums whitespace-nowrap">
+              ${t.l3Ppg.toFixed(2)}${trendIcon}
+            </td>
+          </tr>
+        `;
+
+        // Clear dashed orange Playoff Cutline between #4 and #5
+        if (idx === 3) {
+          return rowHtml + `
+            <tr>
+              <td colspan="6" class="py-1 px-1 sm:px-2">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 border-t-2 border-dashed border-[#F37121]"></div>
+                  <span class="font-mono text-[8px] sm:text-[9px] font-extrabold uppercase tracking-widest text-[#F37121] whitespace-nowrap">
+                    PLAYOFF CUTLINE · TOP 4 ADVANCE
+                  </span>
+                  <div class="flex-1 border-t-2 border-dashed border-[#F37121]"></div>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+
+        return rowHtml;
+      }).join('');
+    }
+
+    function renderMatrix() {
+      // Update filter buttons
+      document.querySelectorAll('.matrix-filter-btn').forEach(btn => {
+        if (btn.dataset.mfilter === state.matrixFilter) {
+          btn.className = 'matrix-filter-btn px-3 py-1 rounded-md bg-[#F37121] text-slate-950 transition cursor-pointer';
+        } else {
+          btn.className = 'matrix-filter-btn px-3 py-1 rounded-md text-slate-300 hover:text-white transition cursor-pointer';
+        }
+      });
+
+      const ldEval = evaluateDivision('ld');
+      const ddEval = evaluateDivision('dd');
+      let combined = [...ldEval, ...ddEval];
+
+      if (state.matrixFilter !== 'all') {
+        combined = combined.filter(t => t.division === state.matrixFilter);
+      }
+
+      combined.sort((a, b) => {
+        const k = state.matrixSortKey;
+        let cmp = 0;
+        if (k === 'name' || k === 'division') {
+          cmp = String(a[k]).localeCompare(String(b[k]));
+          if (cmp === 0) cmp = a.projRank - b.projRank;
+        } else {
+          cmp = a[k] - b[k];
+          if (cmp === 0) cmp = b.pf - a.pf;
+        }
+        return state.matrixSortAsc ? cmp : -cmp;
+      });
+
+      const tbody = document.getElementById('matrix-table-body');
+      tbody.innerHTML = combined.map(t => {
+        const divBadge = t.division === 'ld'
+          ? `<span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">LD #${t.projRank}</span>`
+          : `<span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">DD #${t.projRank}</span>`;
+
+        const trendDisplay = t.trend === 'up'
+          ? `<span class="text-emerald-400 font-bold">#${t.l3Rank} ↗</span>`
+          : t.trend === 'down'
+            ? `<span class="text-rose-400 font-bold">#${t.l3Rank} ↘</span>`
+            : `<span class="text-slate-400 font-bold">#${t.l3Rank} →</span>`;
+
+        const sosColor = t.rosSos === 1
+          ? 'text-rose-400 font-extrabold'
+          : t.rosSos >= 11
+            ? 'text-emerald-400 font-bold'
+            : 'text-amber-300 font-bold';
+
+        return `
+          <tr class="hover:bg-[#1a2130]/70 transition">
+            <td class="py-2.5 px-3">${divBadge}</td>
+            <td class="py-2.5 px-3 font-extrabold text-white">${t.name}</td>
+            <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-200 tabular-nums">${t.projWins}-${t.projLosses}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-extrabold text-white tabular-nums">${t.pf.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-[#F37121] font-bold tabular-nums">${t.sznPpg.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-200 font-bold tabular-nums">${t.l3Ppg.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center font-mono">${trendDisplay}</td>
+            <td class="py-2.5 px-3 text-center font-mono ${sosColor}">#${t.rosSos}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300">${t.w12Opp}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300">${t.w13Opp}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. COPY CHAT RECAP & TOAST NOTIFICATION
+    // =========================================================================
+    function copyChatRecap() {
+      const ld = evaluateDivision('ld');
+      const dd = evaluateDivision('dd');
+      const hasPicks = Object.values(state.picks).some(v => v !== null);
+      const label = hasPicks ? 'PROJECTED' : 'THRU W11';
+
+      const formatLines = (list) => list.map(t =>
+        `#${t.projRank} ${t.name} (${t.projWins}-${t.projLosses} | ${t.pf.toFixed(2)} PF | Szn ${t.sznPpg.toFixed(1)} | L3 ${t.l3Ppg.toFixed(1)}) — ${t.badgeText}`
+      ).join('\n');
+
+      const text = [
+        `🏈 FLETCHER FANTASY FOOTBALL · 2026 FINALE (${label})`,
+        ``,
+        `LAW DIVISION (LD):`,
+        formatLines(ld),
+        ``,
+        `DIPLOMACY DIVISION (DD):`,
+        formatLines(dd),
+        ``,
+        `*PF reflects actual points scored through Week 11 (tiebreaker).`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Chat Recap Copied!', 'Formatted standings & status badges ready for league chat.');
+      } catch (err) {
+        showToast('Copy Failed', 'Unable to access clipboard in this browser.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimeout = null;
+    function showToast(title, sub) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-sub').textContent = sub;
+
+      el.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      el.classList.add('translate-y-0', 'opacity-100');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+        el.classList.remove('translate-y-0', 'opacity-100');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 8. MASTER RENDER
+    // =========================================================================
+    // 7. MASTER RENDER
+    // =========================================================================
+    function renderAll() {
+      renderTopNavigation();
+      renderWeekTabs();
+      renderMatchupCards();
+      renderScenarioBreakdown();
+      renderStandingsTable();
+      renderMatrix();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
